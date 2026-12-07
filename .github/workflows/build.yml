@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,7 +21,17 @@ jobs:
           gradle-version: '8.9'
       - name: Build
         run: gradle assembleRelease --no-daemon
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/*.apk xci2nsp.apk
       - uses: actions/upload-artifact@v4
         with:
           name: xci2nsp-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: xci2nsp.apk
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: XCI → NSP (dernière version)
+          files: xci2nsp.apk
+          make_latest: true
